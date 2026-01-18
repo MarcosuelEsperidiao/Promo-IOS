@@ -5,20 +5,19 @@
 //  Created by Marcosuel Silva on 23/08/25.
 //
 
-import Foundation
 import SwiftUI
 
-
 struct RootView: View {
-    @StateObject private var loginVM = LoginViewModel()
-    
+    @AppStorage(StorageKeys.isAuthenticated) private var isAuthenticated = false
+
     var body: some View {
-        if loginVM.isAuthenticated {
-            LayoutUserView()
-                .environmentObject(loginVM)
-        } else {
-            Login()
-                .environmentObject(loginVM)
+        Group {
+            if isAuthenticated {
+                LayoutUserView()
+            } else {
+                Login()
+            }
         }
+        .animation(.easeInOut, value: isAuthenticated)
     }
 }

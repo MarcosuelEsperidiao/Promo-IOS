@@ -1,5 +1,5 @@
 //
-//  ContentView.swift
+//  Login.swift
 //  Promo-IOS
 //
 //  Created by Marcosuel Silva on 31/07/25.
@@ -9,15 +9,15 @@ import SwiftUI
 
 struct Login: View {
     @StateObject private var viewModel = LoginViewModel()
-    @State private var showCreateAccount = false   // 👈 controle da navegação
-    
-    var body: some View {
-        NavigationStack { // 👈 envolve tudo para habilitar navegação
-            ZStack(alignment: .top) {
-                Color(hex: "#257E45").edgesIgnoringSafeArea(.all)
+    @State private var showCreateAccount = false
 
-                VStack(spacing: 20) {
-                    Spacer().frame(height: 20)
+    var body: some View {
+        NavigationStack {
+            ZStack(alignment: .top) {
+                Color.appPrimary.edgesIgnoringSafeArea(.all)
+
+                VStack(spacing: Layout.defaultPadding) {
+                    Spacer().frame(height: Layout.defaultPadding)
 
                     Text("Bem Vindo")
                         .font(.system(size: 30))
@@ -38,45 +38,55 @@ struct Login: View {
                         }
                         .keyboardType(.numberPad)
                         .padding()
-                        .frame(height: 48)
+                        .frame(height: Layout.buttonHeight)
                         .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
-                        .foregroundColor(.green)
+                        .foregroundColor(.appPrimary)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, 20)
+                        .padding(.horizontal, Layout.defaultPadding)
                         .shadow(radius: 5)
 
                     SecureField("Senha", text: $viewModel.password)
                         .padding()
-                        .frame(height: 48)
+                        .frame(height: Layout.buttonHeight)
                         .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
-                        .foregroundColor(.green)
+                        .foregroundColor(.appPrimary)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, 20)
+                        .padding(.horizontal, Layout.defaultPadding)
                         .shadow(radius: 5)
 
                     Button(action: {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         viewModel.login()
                     }) {
-                        Text("Login")
-                            .font(.system(size: 20, weight: .medium))
-                            .foregroundColor(.black)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color(hex: "#DADADA"))
-                            .cornerRadius(8)
-                            .shadow(radius: 5)
+                        if viewModel.isLoading {
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle(tint: .black))
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(Color.appBackground)
+                                .cornerRadius(8)
+                        } else {
+                            Text("Login")
+                                .font(.system(size: 20, weight: .medium))
+                                .foregroundColor(.black)
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(Color.appBackground)
+                                .cornerRadius(8)
+                        }
                     }
-                    .padding(.horizontal, 20)
+                    .disabled(viewModel.isLoading)
+                    .shadow(radius: 5)
+                    .padding(.horizontal, Layout.defaultPadding)
                     .padding(.top, 30)
 
                     HStack {
                         Text("Ainda não tem conta?")
                             .foregroundColor(.white)
                             .font(.system(size: 18))
-                        
+
                         Button(action: {
-                            showCreateAccount = true   // 👈 abre a tela de criar conta
+                            showCreateAccount = true
                         }) {
                             Text("Cadastre-se!")
                                 .foregroundColor(.white)
@@ -94,17 +104,17 @@ struct Login: View {
                             .resizable()
                             .frame(width: 24, height: 24)
                             .foregroundColor(.black)
-                            .padding(.leading, 20)
+                            .padding(.leading, Layout.defaultPadding)
 
                         Text("Esqueceu a senha?")
                             .foregroundColor(.white)
                             .font(.system(size: 18))
-                            .padding(.leading, 10)
+                            .padding(.leading, Layout.cornerRadius)
 
                         Spacer()
                     }
                     .frame(height: 40)
-                    .padding(.bottom, 20)
+                    .padding(.bottom, Layout.defaultPadding)
                 }
             }
             .alert(isPresented: Binding<Bool>(
@@ -117,13 +127,6 @@ struct Login: View {
                     dismissButton: .default(Text("OK"))
                 )
             }
-            
-            // 🔥 Quando autenticar, abre a LayoutUserView
-            .fullScreenCover(isPresented: $viewModel.isAuthenticated) {
-                LayoutUserView()
-            }
-            
-            // 🚀 Navegação para Criar Conta
             .navigationDestination(isPresented: $showCreateAccount) {
                 CreateUserView()
             }

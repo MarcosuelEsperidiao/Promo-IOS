@@ -1,69 +1,46 @@
+//
+//  PerfilUserView.swift
+//  Promo-IOS
+//
+//  Created by Marcosuel Silva on 23/08/25.
+//
+
 import SwiftUI
 
 struct PerfilUserView: View {
     @StateObject private var viewModel = PerfilUserViewModel()
 
     var body: some View {
-        VStack(spacing: 20) {
-            // Foto de perfil
+        VStack(spacing: Layout.defaultPadding) {
             if let image = viewModel.decodeProfileImage() {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: 60, height: 60)
+                    .frame(width: Layout.profileImageSize, height: Layout.profileImageSize)
                     .clipShape(Circle())
                     .overlay(Circle().stroke(Color.gray.opacity(0.5), lineWidth: 1))
                     .padding(.top, 40)
             } else {
                 Image(systemName: "person.circle.fill")
                     .resizable()
-                    .frame(width: 60, height: 60)
+                    .frame(width: Layout.profileImageSize, height: Layout.profileImageSize)
                     .foregroundColor(.gray)
                     .padding(.top, 40)
             }
 
-            // Nome do usuário
             Text("Olá, \(viewModel.userName)")
                 .font(.system(size: 20, weight: .medium))
 
             Divider()
-                .background(Color.green.opacity(0.6))
-                .padding(.horizontal, 10)
+                .background(Color.appPrimary.opacity(0.6))
+                .padding(.horizontal, Layout.cornerRadius)
 
-            // Informações Pessoais
-            Button(action: {}) {
-                HStack {
-                    Image(systemName: "person.fill")
-                        .frame(width: 25, height: 30)
-                    Text("Informações Pessoais")
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                }
-                .padding(.horizontal)
-            }
+            ProfileMenuButton(icon: "person.fill", title: "Informações Pessoais") {}
 
-            // Configurações
-            Button(action: {}) {
-                HStack {
-                    Image(systemName: "gear")
-                        .frame(width: 25, height: 30)
-                    Text("Configurações")
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                }
-                .padding(.horizontal)
-            }
+            ProfileMenuButton(icon: "gear", title: "Configurações") {}
 
-            // Termos e Condições
-            Button(action: { viewModel.showingTermsAlert = true }) {
-                HStack {
-                    Image(systemName: "doc.text")
-                        .frame(width: 25, height: 30)
-                    Text("Termos e Condições")
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                }
-                .padding(.horizontal)
+            ProfileMenuButton(icon: "doc.text", title: "Termos e Condições") {
+                viewModel.showingTermsAlert = true
             }
             .alert(isPresented: $viewModel.showingTermsAlert) {
                 Alert(
@@ -74,15 +51,14 @@ struct PerfilUserView: View {
             }
 
             Divider()
-                .background(Color.green.opacity(0.6))
-                .padding(.horizontal, 10)
+                .background(Color.appPrimary.opacity(0.6))
+                .padding(.horizontal, Layout.cornerRadius)
 
-            // Logout
             Button(action: { viewModel.showingLogoutAlert = true }) {
                 HStack {
                     Image(systemName: "rectangle.portrait.and.arrow.right")
                         .frame(width: 25, height: 30)
-                    Text("Log out")
+                    Text("Sair")
                         .foregroundColor(.red)
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -91,16 +67,36 @@ struct PerfilUserView: View {
             }
             .alert(isPresented: $viewModel.showingLogoutAlert) {
                 Alert(
-                    title: Text("Logout"),
+                    title: Text("Sair"),
                     message: Text("Você realmente deseja sair?"),
-                    primaryButton: .destructive(Text("Sim"), action: { viewModel.performLogout() }),
-                    secondaryButton: .cancel()
+                    primaryButton: .destructive(Text("Sim"), action: {
+                        viewModel.performLogout()
+                    }),
+                    secondaryButton: .cancel(Text("Cancelar"))
                 )
             }
 
             Spacer()
         }
-    
+    }
+}
+
+struct ProfileMenuButton: View {
+    let icon: String
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Image(systemName: icon)
+                    .frame(width: 25, height: 30)
+                Text(title)
+                Spacer()
+                Image(systemName: "chevron.right")
+            }
+            .padding(.horizontal)
+        }
     }
 }
 

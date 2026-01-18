@@ -21,7 +21,7 @@ struct AddProductView: View {
                     .background(Color.gray.opacity(0.2))
                     .cornerRadius(8)
 
-                TextField("Endereço", text: $viewModel.locario)
+                TextField("Endereço", text: $viewModel.address)
                     .padding()
                     .background(Color.gray.opacity(0.2))
                     .cornerRadius(8)
@@ -70,7 +70,7 @@ struct AddProductView: View {
                     .cornerRadius(8)
 
                 Button(action: viewModel.sendProduct) {
-                    if viewModel.isSending {
+                    if viewModel.isLoading {
                         ProgressView()
                     } else {
                         Text("Enviar Produto")
@@ -81,7 +81,7 @@ struct AddProductView: View {
                             .cornerRadius(8)
                     }
                 }
-                .disabled(!viewModel.canSend || viewModel.isSending)
+                .disabled(!viewModel.canSend || viewModel.isLoading)
             }
             .padding()
         }

@@ -7,39 +7,47 @@
 
 import Foundation
 
-class CreateUserService {
-    private let baseURL = "http://144.22.225.3:5000"
-    
-    func createUser(_ user: CreatUser, completion: @escaping (Result<Void, Error>) -> Void) {
-        // Corrigido: usar o endpoint correto do backend
-        guard let url = URL(string: baseURL + "/users") else { return }
-        
+protocol CreateUserServiceProtocol {
+    func createUser(_ user: CreateUser, completion: @escaping (Result<Void, NetworkError>) -> Void)
+}
+
+final class CreateUserService: CreateUserServiceProtocol {
+
+    func createUser(_ user: CreateUser, completion: @escaping (Result<Void, NetworkError>) -> Void) {
+        guard let url = API.url(for: API.Endpoints.users) else {
+            completion(.failure(.invalidURL))
+            return
+        }
+
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        
+        request.timeoutInterval = 30
+
         do {
             request.httpBody = try JSONEncoder().encode(user)
         } catch {
-            completion(.failure(error))
+            completion(.failure(.networkError(error)))
             return
         }
-        
+
         URLSession.shared.dataTask(with: request) { _, response, error in
             if let error = error {
-                completion(.failure(error))
+                completion(.failure(.networkError(error)))
                 return
             }
-            
-            if let httpResponse = response as? HTTPURLResponse {
-                if httpResponse.statusCode == 200 {
-                    completion(.success(()))
-                } else {
-                    let err = NSError(domain: "", code: httpResponse.statusCode,
-                                      userInfo: [NSLocalizedDescriptionKey: "Número já em uso ou erro no cadastro"])
-                    completion(.failure(err))
-                }
+
+            guard let httpResponse = response as? HTTPURLResponse else {
+                completion(.failure(.noData))
+                return
             }
+
+            guard (200...299).contains(httpResponse.statusCode) else {
+                completion(.failure(.serverError(statusCode: httpResponse.statusCode, message: "Número já em uso ou erro no cadastro")))
+                return
+            }
+
+            completion(.success(()))
         }.resume()
     }
 }

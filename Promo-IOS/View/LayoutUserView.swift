@@ -56,7 +56,7 @@ struct LayoutUserView: View {
                                 .background(Color.green.opacity(0.8))
                                 .padding(.top, 20)
                         }
-                        .background(Color(hex: "#257E45"))
+                        .background(Color.appPrimary)
                         .transition(.move(edge: .top).combined(with: .opacity))
                         .animation(.easeInOut, value: headerHidden)
                     }

@@ -1,64 +1,71 @@
+//
+//  LoginViewModel.swift
+//  Promo-IOS
+//
+//  Created by Marcosuel Silva on 02/08/25.
+//
+
 import Foundation
 import SwiftUI
 
-class LoginViewModel: ObservableObject {
+final class LoginViewModel: ObservableObject {
     @Published var phone = ""
     @Published var password = ""
-    @Published var errorMessage: String? = nil
-    @AppStorage("isAuthenticated") var isAuthenticated: Bool = false
-    @AppStorage("userName") var userName: String = ""
-    
-    private let baseURL = "http://144.22.225.3:5000/"
-    
+    @Published var errorMessage: String?
+    @Published var isLoading = false
+
+    @AppStorage(StorageKeys.isAuthenticated) var isAuthenticated = false
+    @AppStorage(StorageKeys.userName) var userName = ""
+
+    private let authService: AuthServiceProtocol
+
+    init(authService: AuthServiceProtocol = AuthService()) {
+        self.authService = authService
+    }
+
     func login() {
-        // Validações
-        guard !phone.isEmpty, !password.isEmpty else {
-            errorMessage = "Por favor, preencha todos os campos!"
-            return
-        }
-        guard phone.count >= 16 else {
-            errorMessage = "O número de telefone deve ter no mínimo 11 dígitos"
-            return
-        }
-        guard password.count == 6 else {
-            errorMessage = "Dados inválidos"
-            return
-        }
-        
-        guard let url = URL(string: "\(baseURL)login") else { return }
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-        let body: [String: String] = ["phone": phone, "password": password]
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body, options: [])
-        
-        URLSession.shared.dataTask(with: request) { data, response, error in
+        guard validateInputs() else { return }
+
+        isLoading = true
+        errorMessage = nil
+
+        authService.login(phone: phone, password: password) { [weak self] result in
             DispatchQueue.main.async {
-                if let error = error {
-                    self.errorMessage = "Erro: \(error.localizedDescription)"
-                    return
-                }
-                
-                guard let data = data,
-                      let httpResponse = response as? HTTPURLResponse,
-                      (200...299).contains(httpResponse.statusCode) else {
-                    self.errorMessage = "Dados inválidos"
-                    return
-                }
-                
-                do {
-                    let loginResponse = try JSONDecoder().decode(LoginResponse.self, from: data)
-                    self.userName = loginResponse.name
-                    self.isAuthenticated = true
-                } catch {
-                    self.errorMessage = "Erro ao processar resposta: \(error.localizedDescription)"
+                self?.isLoading = false
+
+                switch result {
+                case .success(let response):
+                    self?.userName = response.name
+                    self?.isAuthenticated = true
+                case .failure(let error):
+                    self?.errorMessage = error.errorDescription
                 }
             }
-        }.resume()
+        }
     }
-    
+
     func logout() {
-        self.isAuthenticated = false
-        self.userName = ""
+        isAuthenticated = false
+        userName = ""
+        UserDefaults.standard.removeObject(forKey: StorageKeys.profileImage)
+    }
+
+    private func validateInputs() -> Bool {
+        guard !phone.isEmpty, !password.isEmpty else {
+            errorMessage = "Por favor, preencha todos os campos"
+            return false
+        }
+
+        guard phone.count >= Validation.phoneMinLength else {
+            errorMessage = "O número de telefone deve ter no mínimo 11 dígitos"
+            return false
+        }
+
+        guard password.count == Validation.passwordLength else {
+            errorMessage = "A senha deve ter \(Validation.passwordLength) dígitos"
+            return false
+        }
+
+        return true
     }
 }

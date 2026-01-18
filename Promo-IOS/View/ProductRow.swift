@@ -50,6 +50,8 @@ struct ProductRow: View {
                 .font(.system(size: 28, weight: .bold))
                 .foregroundColor(.black)
             
+                
+            
             // Endereço
             Text(product.locario)
                 .font(.system(size: 18))
@@ -91,6 +93,8 @@ struct ProductRow: View {
         .padding(.horizontal)
     }
 }
+
+
 
 
 

@@ -1,32 +1,40 @@
+//
+//  AddProductViewModel.swift
+//  Promo-IOS
+//
+//  Created by Marcosuel Silva on 22/08/25.
+//
+
 import SwiftUI
-import CoreLocation
 import UIKit
 
 @MainActor
-class AddProductViewModel: ObservableObject {
+final class AddProductViewModel: ObservableObject {
     @Published var location = ""
-    @Published var locario = ""
+    @Published var address = ""
     @Published var price = ""
     @Published var description = ""
     @Published var image: UIImage?
-    @Published var isSending = false
+    @Published var isLoading = false
     @Published var showAlert = false
     @Published var alertMessage = ""
 
+    private let service: AddProductServiceProtocol
+
+    init(service: AddProductServiceProtocol = AddProductService()) {
+        self.service = service
+    }
+
     var canSend: Bool {
-        !location.isEmpty && !locario.isEmpty && !price.isEmpty && image != nil
+        !location.isEmpty && !address.isEmpty && !price.isEmpty && image != nil
     }
 
     func sendProduct() {
-        guard let priceFloat = Float(price),
-              let image = image else {
+        guard let priceValue = Double(price), let image = image else {
             alertMessage = "Preencha todos os campos corretamente."
             showAlert = true
             return
         }
-
-        isSending = true
-        let timestamp = ISO8601DateFormatter().string(from: Date())
 
         guard let imageBase64 = image.jpegData(compressionQuality: 0.2)?.base64EncodedString() else {
             alertMessage = "Erro ao processar imagem."
@@ -34,18 +42,20 @@ class AddProductViewModel: ObservableObject {
             return
         }
 
-        let userDefaults = UserDefaults.standard
-        guard let userName = userDefaults.string(forKey: "userName") else {
+        guard let userName = UserDefaults.standard.string(forKey: StorageKeys.userName) else {
             alertMessage = "Usuário não encontrado."
             showAlert = true
             return
         }
-        let profileImage = userDefaults.string(forKey: "profileImage")
+
+        isLoading = true
+        let profileImage = UserDefaults.standard.string(forKey: StorageKeys.profileImage)
+        let timestamp = ISO8601DateFormatter().string(from: Date())
 
         let product = Product(
             location: location,
-            locario: locario,
-            price: Double(priceFloat),
+            locario: address,
+            price: priceValue,
             image: imageBase64,
             userName: userName,
             profileImage: profileImage,
@@ -53,16 +63,16 @@ class AddProductViewModel: ObservableObject {
             timestamp: timestamp
         )
 
-
-        AddProductService().addProduct(product) { [weak self] result in
+        service.addProduct(product) { [weak self] result in
             DispatchQueue.main.async {
-                self?.isSending = false
+                self?.isLoading = false
+
                 switch result {
-                case .success():
+                case .success:
                     self?.alertMessage = "Produto enviado com sucesso!"
                     self?.clearForm()
                 case .failure(let error):
-                    self?.alertMessage = "Erro: \(error.localizedDescription)"
+                    self?.alertMessage = error.errorDescription ?? "Erro ao enviar produto"
                 }
                 self?.showAlert = true
             }
@@ -71,7 +81,7 @@ class AddProductViewModel: ObservableObject {
 
     private func clearForm() {
         location = ""
-        locario = ""
+        address = ""
         price = ""
         description = ""
         image = nil

@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct CreatUser: Codable {
+struct CreateUser: Codable {
     let name: String
     let phone: String
     let password: String

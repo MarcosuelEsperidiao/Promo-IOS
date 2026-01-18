@@ -1,43 +1,53 @@
-import Foundation
-import SwiftUI
+//
+//  AddProductService.swift
+//  Promo-IOS
+//
+//  Created by Marcosuel Silva on 22/08/25.
+//
 
-class AddProductService {
-    private let baseURL = "http://144.22.225.3:5000/"
-    
-    func addProduct(_ product: Product, completion: @escaping (Result<Void, Error>) -> Void) {
-        guard let url = URL(string: baseURL + "products") else { return }
-        
+import Foundation
+
+protocol AddProductServiceProtocol {
+    func addProduct(_ product: Product, completion: @escaping (Result<Void, NetworkError>) -> Void)
+}
+
+final class AddProductService: AddProductServiceProtocol {
+
+    func addProduct(_ product: Product, completion: @escaping (Result<Void, NetworkError>) -> Void) {
+        guard let url = API.url(for: API.Endpoints.products) else {
+            completion(.failure(.invalidURL))
+            return
+        }
+
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        
+        request.timeoutInterval = 60
+
         do {
-            let data = try JSONEncoder().encode(product)
-            if let jsonString = String(data: data, encoding: .utf8) {
-                print("➡️ JSON enviado:", jsonString)
-            }
-            request.httpBody = data
+            request.httpBody = try JSONEncoder().encode(product)
         } catch {
-            completion(.failure(error))
+            completion(.failure(.networkError(error)))
             return
         }
-        
-        URLSession.shared.dataTask(with: request) { data, response, error in
+
+        URLSession.shared.dataTask(with: request) { _, response, error in
             if let error = error {
-                completion(.failure(error))
+                completion(.failure(.networkError(error)))
                 return
             }
-            
-            if let httpResponse = response as? HTTPURLResponse {
-                if httpResponse.statusCode == 200 || httpResponse.statusCode == 201 {
-                    completion(.success(()))
-                } else {
-                    let body = String(data: data ?? Data(), encoding: .utf8) ?? "Sem body"
-                    print("❌ Erro servidor:", httpResponse.statusCode, body)
-                    let err = NSError(domain: "", code: httpResponse.statusCode, userInfo: [NSLocalizedDescriptionKey: "Erro ao enviar produto: \(body)"])
-                    completion(.failure(err))
-                }
+
+            guard let httpResponse = response as? HTTPURLResponse else {
+                completion(.failure(.noData))
+                return
             }
+
+            guard (200...299).contains(httpResponse.statusCode) else {
+                completion(.failure(.serverError(statusCode: httpResponse.statusCode, message: "Erro ao enviar produto")))
+                return
+            }
+
+            completion(.success(()))
         }.resume()
     }
 }

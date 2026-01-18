@@ -6,12 +6,11 @@
 //
 
 import SwiftUI
-import Combine
 
-class PerfilUserViewModel: ObservableObject {
-    @AppStorage("userName") var userName: String = "usuário"
-    @AppStorage("profileImage") var profileImageBase64: String = ""
-    @AppStorage("isAuthenticated") var isAuthenticated: Bool = false
+final class PerfilUserViewModel: ObservableObject {
+    @AppStorage(StorageKeys.userName) var userName = "usuário"
+    @AppStorage(StorageKeys.profileImage) var profileImageBase64 = ""
+    @AppStorage(StorageKeys.isAuthenticated) var isAuthenticated = false
 
     @Published var showingLogoutAlert = false
     @Published var showingTermsAlert = false
@@ -19,7 +18,9 @@ class PerfilUserViewModel: ObservableObject {
     func decodeProfileImage() -> UIImage? {
         guard !profileImageBase64.isEmpty,
               let data = Data(base64Encoded: profileImageBase64),
-              let image = UIImage(data: data) else { return nil }
+              let image = UIImage(data: data) else {
+            return nil
+        }
         return image
     }
 
