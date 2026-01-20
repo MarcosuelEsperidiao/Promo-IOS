@@ -75,12 +75,46 @@ struct LayoutUserView: View {
                             }
                             .frame(height: 0)
                             
-                            LazyVStack(spacing: 16) {
-                                ForEach(viewModel.products, id: \.timestamp) { product in
-                                    ProductRow(product: product)
+                            if viewModel.isRefreshing && viewModel.products.isEmpty {
+                                // Skeleton loading
+                                ProductSkeletonList(count: 3)
+                            } else if let error = viewModel.errorMessage {
+                                // Error state
+                                VStack(spacing: 16) {
+                                    Image(systemName: "wifi.slash")
+                                        .font(.system(size: 50))
+                                        .foregroundColor(.gray)
+                                    Text(error)
+                                        .foregroundColor(.gray)
+                                        .multilineTextAlignment(.center)
+                                    Button("Tentar novamente") {
+                                        viewModel.fetchProducts()
+                                    }
+                                    .foregroundColor(.appPrimary)
                                 }
+                                .padding(.top, 50)
+                            } else if viewModel.products.isEmpty {
+                                // Empty state
+                                VStack(spacing: 16) {
+                                    Image(systemName: "cart")
+                                        .font(.system(size: 50))
+                                        .foregroundColor(.gray)
+                                    Text("Nenhum produto encontrado")
+                                        .foregroundColor(.gray)
+                                    Text("Seja o primeiro a adicionar!")
+                                        .font(.caption)
+                                        .foregroundColor(.gray.opacity(0.8))
+                                }
+                                .padding(.top, 50)
+                            } else {
+                                // Products list
+                                LazyVStack(spacing: 16) {
+                                    ForEach(viewModel.products, id: \.timestamp) { product in
+                                        ProductRow(product: product)
+                                    }
+                                }
+                                .padding(.vertical)
                             }
-                            .padding(.vertical)
                         }
                     }
                     .coordinateSpace(name: "scroll")

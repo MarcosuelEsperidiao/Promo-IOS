@@ -33,6 +33,8 @@
 		8DA415E82E4BEF3800EE4E4F /* Product.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DA415E72E4BEF3800EE4E4F /* Product.swift */; };
 		8DA415EA2E4BEF5B00EE4E4F /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DA415E92E4BEF5B00EE4E4F /* User.swift */; };
 		8DA415ED2E4BEFDC00EE4E4F /* ImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DA415EC2E4BEFDC00EE4E4F /* ImagePicker.swift */; };
+		8DCC1AEC2F20262000F12DEA /* NetworkError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DCC1AEA2F20262000F12DEA /* NetworkError.swift */; };
+		8DCC1AED2F20262000F12DEA /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DCC1AEB2F20262000F12DEA /* Constants.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -63,6 +65,8 @@
 		8DA415E72E4BEF3800EE4E4F /* Product.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Product.swift; sourceTree = "<group>"; };
 		8DA415E92E4BEF5B00EE4E4F /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
 		8DA415EC2E4BEFDC00EE4E4F /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
+		8DCC1AEA2F20262000F12DEA /* NetworkError.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NetworkError.swift; sourceTree = "<group>"; };
+		8DCC1AEB2F20262000F12DEA /* Constants.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -165,6 +169,8 @@
 		8DA415D02E3D8AE200EE4E4F /* Extension */ = {
 			isa = PBXGroup;
 			children = (
+				8DCC1AEA2F20262000F12DEA /* NetworkError.swift */,
+				8DCC1AEB2F20262000F12DEA /* Constants.swift */,
 				8DA415D22E3D8FB400EE4E4F /* Color.swift */,
 				8DA415D62E3EF92B00EE4E4F /* String+PhoneFormatter.swift */,
 			);
@@ -266,6 +272,7 @@
 				8D6EAB312E57EB090037CAF1 /* ProductRow.swift in Sources */,
 				8D2BC3D62E3C3B4D000D8329 /* Promo_IOSApp.swift in Sources */,
 				8D6EAB362E5944450037CAF1 /* CreateUserService.swift in Sources */,
+				8DCC1AED2F20262000F12DEA /* Constants.swift in Sources */,
 				8D6EAB3E2E59579B0037CAF1 /* AddProductView.swift in Sources */,
 				8D6EAB3C2E5944DC0037CAF1 /* CreateUserView.swift in Sources */,
 				8D6EAB402E5957DF0037CAF1 /* AddProductService.swift in Sources */,
@@ -278,6 +285,7 @@
 				8DA415D92E3EF9C600EE4E4F /* LoginRequest.swift in Sources */,
 				8D0839FD2E5A46BA000F6578 /* PerfilUserViewModel.swift in Sources */,
 				8DA415D32E3D8FB400EE4E4F /* Color.swift in Sources */,
+				8DCC1AEC2F20262000F12DEA /* NetworkError.swift in Sources */,
 				8DA415D72E3EF92B00EE4E4F /* String+PhoneFormatter.swift in Sources */,
 				8DA415DB2E3EFA2F00EE4E4F /* LoginResponse.swift in Sources */,
 				8D6EAB422E5957FF0037CAF1 /* AddProductViewModel.swift in Sources */,
